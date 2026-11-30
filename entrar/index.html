@@ -88,6 +88,17 @@ h1{font-size:clamp(31px,8.7vw,44px);margin:7px 0 7px}
 .share-card{grid-template-columns:1fr}.share-art{display:block;width:min(100%,220px);margin:auto}
 }
 
+
+/* Grupo exclusivo de cupons — destaque separado das opções de achadinhos. */
+.coupons-panel{margin-top:16px;padding:15px 14px 13px;border:1px solid #f0d29c;border-radius:13px;background:linear-gradient(145deg,#fffbf2,#fff2d8);color:#152b50}
+.coupons-heading{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.coupons-ticket{display:grid;place-items:center;flex:none;width:37px;height:37px;border-radius:10px;background:#ffb13d;color:#152b50;font-size:21px}
+.coupons-heading strong{font-size:18px;font-weight:850;line-height:1.15;letter-spacing:-.025em}
+.coupons-panel p{font-size:12px;line-height:1.4;color:#4a566a;margin:0 0 11px}
+.coupon-join{display:flex;align-items:center;justify-content:center;gap:9px;background:#075e54;color:#fff;font-weight:800;font-size:14px;border-radius:9px;padding:10px 11px;min-height:44px;text-decoration:none;transition:filter .15s}
+.coupon-join:hover{filter:brightness(1.1)}.coupon-join img{width:21px;height:21px;flex:none}
+@media(max-width:760px){.coupons-panel{margin-top:11px;padding:11px}.coupons-heading strong{font-size:17px}.coupons-ticket{width:32px;height:32px;font-size:18px}.coupons-panel p{font-size:12px;margin-bottom:8px}.coupon-join{font-size:13px;padding:9px;min-height:42px}}
+
 </style>
 </head>
 <body>
@@ -103,7 +114,7 @@ h1{font-size:clamp(31px,8.7vw,44px);margin:7px 0 7px}
    </div>
    <section class="join-panel" id="entrar" aria-labelledby="join-title">
     <h2 id="join-title">Entre grátis no Mavuri!</h2>
-    <p>Escolha onde quer receber nossas ofertas:</p>
+    <p>Escolha onde quer receber nossos achadinhos e promoções:</p>
     <div class="channels"><a class="channel whatsapp cta-button" href="https://chat.whatsapp.com/G2Q71W49Zrn10eLbXDB0UD" target="_blank" rel="noopener noreferrer" aria-label="Entrar no grupo Achadinhos e Promoções | Mavuri do WhatsApp">
             <span class="channel-symbol" aria-hidden="true"><img class="social-logo" src="./assets/whatsapp.svg" width="34" height="34" alt=""></span>
             <span class="channel-copy"><strong>Entrar no WhatsApp</strong><small>Achadinhos e Promoções | Mavuri</small></span>
@@ -113,7 +124,12 @@ h1{font-size:clamp(31px,8.7vw,44px);margin:7px 0 7px}
             <span class="channel-copy"><strong>Entrar no Telegram</strong><small>Achadinhos e Promoções | Mavuri</small></span>
             <span class="arrow" aria-hidden="true">➜</span>
           </a></div>
-    <div class="free-note">Entre e saia quando quiser.</div>
+    <section class="coupons-panel" aria-labelledby="coupons-title">
+      <div class="coupons-heading"><span class="coupons-ticket" aria-hidden="true">🎟️</span><strong id="coupons-title">Quer receber só cupons?</strong></div>
+      <p>Um grupo exclusivo de <strong>cupons de desconto</strong>, sem postagens de ofertas de produtos. Receba os códigos e as condições de cada loja.</p>
+      <a class="coupon-join" href="https://chat.whatsapp.com/EwbVwxlX9QxKY1kqEi1Yni?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer" aria-label="Entrar no grupo exclusivo de cupons do Mavuri no WhatsApp"><img src="./assets/whatsapp.svg" alt="" width="21" height="21">Entrar no grupo só de cupons <span aria-hidden="true">➜</span></a>
+    </section>
+    <div class="free-note">Participe de quantos grupos quiser. É grátis!</div>
    </section>
   </div>
   <div class="store-strip"><div class="store-label">Ofertas das lojas que você já conhece</div><div class="marketplaces" aria-label="Lojas com ofertas divulgadas no Mavuri">
@@ -208,6 +224,7 @@ h1{font-size:clamp(31px,8.7vw,44px);margin:7px 0 7px}
       }
       acquisition("page_view");
       document.querySelector(".channel.whatsapp")?.addEventListener("click",()=>acquisition("join_whatsapp"));
+      document.querySelector(".coupon-join")?.addEventListener("click",()=>acquisition("join_whatsapp"));
       document.querySelector(".channel.telegram")?.addEventListener("click",()=>acquisition("join_telegram"));
       const originParam=(new URLSearchParams(location.search).get("origem")||"direto").toLowerCase();
       const origins=["whatsapp","telegram","instagram","facebook","direto","outros"];
@@ -220,7 +237,7 @@ h1{font-size:clamp(31px,8.7vw,44px);margin:7px 0 7px}
       const share=document.getElementById("share");
       share.addEventListener("click",async function(){
         acquisition("share");
-        const data={title:"Mavuri Ofertas",text:"Entre grátis no Mavuri Ofertas no WhatsApp ou Telegram!",url:new URL("?origem=indicacao",location.origin+location.pathname).href};
+        const data={title:"Mavuri Ofertas",text:"Entre grátis no Mavuri: achadinhos, promoções e um grupo exclusivo de cupons no WhatsApp!",url:new URL("?origem=indicacao",location.origin+location.pathname).href};
         try{
           if(navigator.share){await navigator.share(data);return;}
           if(navigator.clipboard){await navigator.clipboard.writeText(data.url);share.textContent="✓ Link copiado";return;}
