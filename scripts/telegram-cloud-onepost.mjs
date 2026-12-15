@@ -274,14 +274,21 @@ async function cloudRequest(_token,request){
  if(!response.ok||!data.ok)throw Error('Cloud '+request.mode+' rejected: '+(data.error||response.status)+' '+(request.mode==='cleanup'?JSON.stringify(data.groups||[]):''));
  return data;
 }
+// Night runs on double dates are coupon intake only; never advance the offer cursor.
+export function eventCollectionMode(now=new Date()){
+ const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));
+ const h=Number(p.hour),d=Number(p.day),m=Number(p.month),next=new Date(Date.UTC(Number(p.year),m-1,d+1));
+ if(h>=8&&h<22)return 'normal';
+ return d===m||(h>=20&&next.getUTCDate()===next.getUTCMonth()+1)?'coupons_only':'closed';
+}
+
 async function run(){
  if(process.env.GITHUB_REPOSITORY!=='mavurioficial/affiliate-engine'||
     process.env.GITHUB_REF!=='refs/heads/main')throw Error('Run only on approved main repository');
  const mode=process.env.PILOT_MODE;
- const localHour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
- if(mode==='send'&&(localHour<8||localHour>=22)){
-  console.log('Outside 08:00–22:00 Brasilia: no publication.');return;
- }
+ const window=eventCollectionMode();
+ if(mode==='send'&&window==='closed'){console.log('Outside collection window.');return;}
+ const couponsOnly=mode==='send'&&window==='coupons_only';
  if(!['preview','send','cleanup','reconcile'].includes(mode))throw Error('Use preview/send/cleanup/reconcile mode');
  if(mode==='cleanup'){
   const token=await githubToken();
@@ -450,6 +457,7 @@ async function run(){
    console.log(JSON.stringify({phase:'magalu_amazon_external_coupons',
     status:'intake_failed_next_cycle',error:String(error?.message||error).slice(0,150)}));
   }
+  if(couponsOnly){console.log(JSON.stringify({phase:'special_event_coupon_only',offer_cursor_advanced:false}));return;}
   try{await mirrorMLSource(client,group,mode)}catch(e){console.log(JSON.stringify({phase:'ml_mirror_error',error:String(e.message)}))}
   let offsetId=0;
   const msgs=[];
