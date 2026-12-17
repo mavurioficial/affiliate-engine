@@ -274,12 +274,21 @@ async function cloudRequest(_token,request){
  if(!response.ok||!data.ok)throw Error('Cloud '+request.mode+' rejected: '+(data.error||response.status)+' '+(request.mode==='cleanup'?JSON.stringify(data.groups||[]):''));
  return data;
 }
-// Night runs on double dates are coupon intake only; never advance the offer cursor.
+// Night runs during approved events are coupon intake only; never advance the offer cursor.
+// Approved Mavuri annual calendar; UTC only for calendar arithmetic on Brasilia dates.
+function mavuriEventDate(y,m,d){
+ if(d===m)return true;
+ if((m===3&&d===15)||(m===6&&d===12)||(m===9&&d===15)||(m===10&&d===12)||(m===12&&d===25))return true;
+ if((m===5||m===8)&&d>=8&&d<=14&&new Date(Date.UTC(y,m-1,d)).getUTCDay()===0)return true;
+ const thanksgiving=22+(4-new Date(Date.UTC(y,10,22)).getUTCDay()+7)%7;
+ const friday=new Date(Date.UTC(y,10,thanksgiving+1)),monday=new Date(Date.UTC(y,10,thanksgiving+4));
+ return (m===friday.getUTCMonth()+1&&d===friday.getUTCDate())||(m===monday.getUTCMonth()+1&&d===monday.getUTCDate());
+}
 export function eventCollectionMode(now=new Date()){
  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));
  const h=Number(p.hour),d=Number(p.day),m=Number(p.month),next=new Date(Date.UTC(Number(p.year),m-1,d+1));
  if(h>=8&&h<22)return 'normal';
- return d===m||(h>=20&&next.getUTCDate()===next.getUTCMonth()+1)?'coupons_only':'closed';
+ return mavuriEventDate(Number(p.year),m,d)||(h>=20&&mavuriEventDate(next.getUTCFullYear(),next.getUTCMonth()+1,next.getUTCDate()))?'coupons_only':'closed';
 }
 
 async function run(){
